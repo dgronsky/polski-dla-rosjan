@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Polski dla Rosjan — Odmiana przez przypadki</title>
+<style>
+  :root {
+    --bg: #ffffff; --bg2: #f5f5f5; --border: #e0e0e0; --border2: #d0d0d0;
+    --text: #1a1a1a; --text2: #666; --radius: 10px; --font: system-ui, sans-serif;
+  }
+  @media(prefers-color-scheme:dark){
+    :root{--bg:#1a1a1a;--bg2:#2a2a2a;--border:#333;--border2:#444;--text:#f0f0f0;--text2:#999;}
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{font-family:var(--font);background:var(--bg);color:var(--text);padding:1rem;max-width:700px;margin:0 auto;}
+  h1{font-size:18px;font-weight:600;margin-bottom:1.25rem;color:var(--text);}
+  .tabs{display:flex;gap:6px;margin-bottom:1.25rem;flex-wrap:wrap;}
+  .tab{padding:6px 13px;border-radius:var(--radius);border:1px solid var(--border);background:transparent;cursor:pointer;font-size:13px;color:var(--text2);font-family:var(--font);}
+  .tab.active{background:var(--bg2);color:var(--text);font-weight:500;border-color:var(--border2);}
+  .card{background:var(--bg);border:1px solid var(--border);border-radius:var(--radius);padding:1.25rem;margin-bottom:1rem;}
+  .stats{display:flex;gap:10px;margin-bottom:1.25rem;}
+  .stat{background:var(--bg2);border-radius:var(--radius);padding:8px 12px;flex:1;text-align:center;}
+  .stat-n{font-size:20px;font-weight:500;}
+  .stat-l{font-size:11px;color:var(--text2);margin-top:2px;}
+  .word-big{font-size:28px;font-weight:500;text-align:center;margin:0.75rem 0 0.25rem;}
+  .hint{font-size:13px;color:var(--text2);text-align:center;margin-bottom:0.25rem;}
+  .hint-ru{font-size:12px;color:var(--text2);text-align:center;margin-bottom:1rem;font-style:italic;}
+  .badge{display:inline-block;font-size:11px;padding:2px 8px;border-radius:20px;background:var(--bg2);color:var(--text2);border:1px solid var(--border);margin-bottom:6px;}
+  .opts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:1rem;}
+  .opt{padding:9px 12px;border-radius:var(--radius);border:1px solid var(--border);background:transparent;cursor:pointer;font-size:13px;color:var(--text);text-align:left;font-family:var(--font);}
+  .opt:hover{background:var(--bg2);}
+  .opt.correct{background:#EAF3DE;border-color:#639922;color:#3B6D11;}
+  .opt.wrong{background:#FCEBEB;border-color:#E24B4A;color:#A32D2D;}
+  .opt.reveal{background:#E6F1FB;border-color:#378ADD;color:#185FA5;}
+  .feedback{text-align:center;font-size:13px;min-height:1.2em;margin-bottom:0.75rem;font-weight:500;}
+  .feedback.ok{color:#3B6D11;}
+  .feedback.err{color:#A32D2D;}
+  .btn-row{display:flex;gap:8px;flex-wrap:wrap;}
+  .btn{padding:7px 16px;border-radius:var(--radius);border:1px solid var(--border);background:transparent;cursor:pointer;font-size:13px;color:var(--text);font-family:var(--font);}
+  .btn:hover{background:var(--bg2);}
+  .fill-input{width:100%;font-size:15px;padding:9px 12px;border-radius:var(--radius);border:1px solid var(--border);background:transparent;color:var(--text);margin-bottom:10px;font-family:var(--font);}
+  .fill-input:focus{outline:none;border-color:#378ADD;box-shadow:0 0 0 2px rgba(55,138,221,0.12);}
+  .tbl{width:100%;border-collapse:collapse;font-size:13px;margin-bottom:1rem;}
+  .tbl th{background:var(--bg2);padding:6px 10px;font-weight:500;font-size:12px;color:var(--text2);text-align:left;border-bottom:1px solid var(--border);}
+  .tbl td{padding:6px 10px;border-bottom:1px solid var(--border);color:var(--text);}
+  .tbl td.case-name{color:var(--text2);font-size:12px;}
+  .tbl td.pl-form{font-weight:500;color:#185FA5;}
+  .tbl tr.hl td{background:#E6F1FB;}
+  .note{font-size:12px;color:var(--text2);padding:8px 10px;background:var(--bg2);border-left:3px solid #378ADD;margin-bottom:1rem;}
+  .section-label{font-size:11px;font-weight:500;color:var(--text2);text-transform:uppercase;letter-spacing:0.05em;margin-bottom:8px;}
+  .gender-row{display:flex;gap:8px;margin-bottom:1rem;flex-wrap:wrap;}
+  .gbtn{padding:5px 12px;border-radius:20px;border:1px solid var(--border);background:transparent;cursor:pointer;font-size:12px;color:var(--text2);font-family:var(--font);}
+  .gbtn.active{background:#E6F1FB;border-color:#378ADD;color:#185FA5;font-weight:500;}
+</style>
+</head>
+<body>
+<h1>🇵🇱 Polski dla Rosjan — Odmiana przez przypadki</h1>
+
+<div class="tabs" id="tabs">
+  <button class="tab active" onclick="setMode('quiz')">Quiz / Квиз</button>
+  <button class="tab" onclick="setMode('fill')">Wpisz / Впиши</button>
+  <button class="tab" onclick="setMode('table')">Tabela / Таблица</button>
+  <button class="tab" onclick="setMode('ten')">ten/ta/to/tamten</button>
+</div>
+
+<div class="stats">
+  <div class="stat"><div class="stat-n" id="sc">0</div><div class="stat-l">poprawne / верно</div></div>
+  <div class="stat"><div class="stat-n" id="sw">0</div><div class="stat-l">błędne / неверно</div></div>
+  <div class="stat"><div class="stat-n" id="ss">0</div><div class="stat-l">seria / серия</div></div>
+</div>
+
+<div id="quiz-mode" class="card">
+  <div class="section-label">Wybierz poprawną formę — Выбери правильную форму</div>
+  <div style="text-align:center"><span class="badge" id="q-badge"></span></div>
+  <div class="hint" id="q-prompt"></div>
+  <div class="word-big" id="q-word"></div>
+  <div class="hint-ru" id="q-hint-ru"></div>
+  <div class="opts" id="q-opts"></div>
+  <div class="feedback" id="q-fb"></div>
+  <div class="btn-row">
+    <button class="btn" onclick="nextQuiz()">Następne →</button>
+  </div>
+</div>
+
+<div id="fill-mode" class="card" style="display:none">
+  <div class="section-label">Wpisz poprawną formę — Впиши нужную форму</div>
+  <div style="text-align:center"><span class="badge" id="f-badge"></span></div>
+  <div class="hint" id="f-base"></div>
+  <div class="word-big" id="f-case-name" style="font-size:18px;"></div>
+  <div class="hint-ru" id="f-hint-ru"></div>
+  <input class="fill-input" id="f-inp" placeholder="Wpisz formę polską..." onkeydown="if(event.key==='Enter')checkFill()"/>
+  <div class="feedback" id="f-fb"></div>
+  <div class="btn-row">
+    <button class="btn" onclick="checkFill()">Sprawdź</button>
+    <button class="btn" onclick="revealFill()">Pokaż / Показать</button>
+    <button class="btn" onclick="nextFill()">Następne →</button>
+  </div>
+</div>
+
+<div id="table-mode" class="card" style="display:none">
+  <div class="section-label">Pełna tabela odmiany — Полная таблица склонения</div>
+  <div style="text-align:center"><span class="badge" id="t-badge"></span></div>
+  <div class="word-big" id="t-word"></div>
+  <div class="hint-ru" id="t-hint"></div>
+  <table class="tbl" id="t-tbl"></table>
+  <div class="btn-row">
+    <button class="btn" onclick="nextTable()">Inne słowo →</button>
+  </div>
+</div>
+
+<div id="ten-mode" class="card" style="display:none">
+  <div class="section-label">Zaimki wskazujące — Указательные местоимения</div>
+  <div class="note">РУС: В польском два указательных: <b>ten/ta/to</b> (этот/эта/это) и <b>tamten/tamta/tamto</b> (тот/та/то).<br>PL: Uwaga: Biernik ż.r. = <b>tę</b> (nie tą!), Narzędnik ż.r. = <b>tą</b>.</div>
+  <div class="gender-row" id="dem-gender">
+    <button class="gbtn active" onclick="setDem('ten',event)">ten (m.)</button>
+    <button class="gbtn" onclick="setDem('ta',event)">ta (ż.)</button>
+    <button class="gbtn" onclick="setDem('to',event)">to (n.)</button>
+    <button class="gbtn" onclick="setDem('tamten',event)">tamten (m.)</button>
+    <button class="gbtn" onclick="setDem('tamta',event)">tamta (ż.)</button>
+    <button class="gbtn" onclick="setDem('tamto',event)">tamto (n.)</button>
+  </div>
+  <table class="tbl" id="dem-tbl"></table>
+  <div class="note" id="dem-note" style="margin-top:0.75rem;"></div>
+</div>
+
+<script>
+const CASES=[
+  {pl:'Mianownik',ru:'Именительный',q:'kto? co? / кто? что?'},
+  {pl:'Dopełniacz',ru:'Родительный',q:'kogo? czego? / кого? чего?'},
+  {pl:'Celownik',ru:'Дательный',q:'komu? czemu? / кому? чему?'},
+  {pl:'Biernik',ru:'Винительный',q:'kogo? co? / кого? что?'},
+  {pl:'Narzędnik',ru:'Творительный',q:'kim? czym? / кем? чем?'},
+  {pl:'Miejscownik',ru:'Предложный',q:'o kim? o czym? / о ком? о чём?'},
+  {pl:'Wołacz',ru:'Звательный (нет в рус.)',q:'bezpośredni zwrot / прямое обращение'},
+];
+const WORDS=[
+  {base:'książka',type:'rzecz. ż.',ru:'книга',note:'РУС: женский род, оконч. -а → как книга',forms:['książka','książki','książce','książkę','książką','książce','książko!'],endings:['-a','-i','-ce','-ę','-ą','-ce','-o!']},
+  {base:'student',type:'rzecz. m.',ru:'студент',note:'РУС: мужской род одуш.',forms:['student','studenta','studentowi','studenta','studentem','studencie','studencie!'],endings:['-∅','-a','-owi','-a','-em','-cie','-cie!']},
+  {base:'miasto',type:'rzecz. n.',ru:'город (ср.р.)',note:'РУС: средний род -о → как окно',forms:['miasto','miasta','miastu','miasto','miastem','mieście','miasto!'],endings:['-o','-a','-u','-o','-em','-cie','-o!']},
+  {base:'czas',type:'rzecz. m.',ru:'время/час',note:'РУС: муж. род неодуш.',forms:['czas','czasu','czasowi','czas','czasem','czasie','czasie!'],endings:['-∅','-u','-owi','-∅','-em','-ie','-ie!']},
+  {base:'noc',type:'rzecz. ż.',ru:'ночь (ж.р. -ь)',note:'РУС: женский род на согл. → как ночь',forms:['noc','nocy','nocy','noc','nocą','nocy','nocy!'],endings:['-∅','-y','-y','-∅','-ą','-y','-y!']},
+  {base:'przyjaciel',type:'rzecz. m.',ru:'друг/приятель',note:'РУС: муж. род одушевл.',forms:['przyjaciel','przyjaciela','przyjacielowi','przyjaciela','przyjacielem','przyjacielu','przyjacielu!'],endings:['-∅','-a','-owi','-a','-em','-u','-u!']},
+  {base:'nowy',type:'przym. m.',ru:'новый (м.р.)',note:'РУС: прилаг. м.р. → окончания -ego, -emu, -ym',forms:['nowy','nowego','nowemu','nowy/nowego','nowym','nowym','nowy!'],endings:['-y','-ego','-emu','-y/-ego','-ym','-ym','-y!']},
+  {base:'nowa',type:'przym. ż.',ru:'новая (ж.р.)',note:'РУС: прилаг. ж.р. → -ej, -ą',forms:['nowa','nowej','nowej','nową','nową','nowej','nowa!'],endings:['-a','-ej','-ej','-ą','-ą','-ej','-a!']},
+  {base:'nowe',type:'przym. n.',ru:'новое (ср.р.)',note:'РУС: прилаг. ср.р.',forms:['nowe','nowego','nowemu','nowe','nowym','nowym','nowe!'],endings:['-e','-ego','-emu','-e','-ym','-ym','-e!']},
+  {base:'ja',type:'zaim. os.',ru:'я',note:'РУС: личное мест. 1л.ед.ч.',forms:['ja','mnie/mi','mnie/mi','mnie/mię','mną','mnie','—'],endings:['—','—','—','—','—','—','—']},
+  {base:'ty',type:'zaim. os.',ru:'ты',note:'РУС: личное мест. 2л.ед.ч.',forms:['ty','ciebie/ci','tobie/ci','ciebie/cię','tobą','tobie','—'],endings:['—','—','—','—','—','—','—']},
+  {base:'on',type:'zaim. os.',ru:'он',note:'РУС: личное мест. 3л.ед.ч. м.р.',forms:['on','jego/go','jemu/mu','jego/go','nim','nim','—'],endings:['—','—','—','—','—','—','—']},
+  {base:'ona',type:'zaim. os.',ru:'она',note:'РУС: личное мест. 3л.ед.ч. ж.р.',forms:['ona','jej','jej','ją','nią','niej','—'],endings:['—','—','—','—','—','—','—']},
+];
+const DEM={
+  ten:{label:'ten (этот, м.р.)',note:'РУС: «ten» = этот (м.р.). PL: Biernik nieżywotny = jak mianownik, żywotny = jak dopełniacz.',forms:['ten','tego','temu','ten/tego','tym','tym','—'],ru:['этот','этого','этому','этот/этого','этим','этом','—']},
+  ta:{label:'ta (эта, ж.р.)',note:'РУС: ВАЖНО! Biernik = TĘ (не tą!), Narzędnik = TĄ. Это главная ошибка!',forms:['ta','tej','tej','tę','tą','tej','—'],ru:['эта','этой','этой','эту','этой','этой','—']},
+  to:{label:'to (это, ср.р.)',note:'РУС: «to» = это (ср.р.). Склоняется как прилаг. м.р. кроме им./вин.',forms:['to','tego','temu','to','tym','tym','—'],ru:['это','этого','этому','это','этим','этом','—']},
+  tamten:{label:'tamten (тот, м.р.)',note:'РУС: «tamten» = тот (м.р.) — более далёкий предмет.',forms:['tamten','tamtego','tamtemu','tamten/tamtego','tamtym','tamtym','—'],ru:['тот','того','тому','тот/того','тем','том','—']},
+  tamta:{label:'tamta (та, ж.р.)',note:'РУС: ВАЖНО! Biernik = TAMTĘ (не tamtą!), Narzędnik = TAMTĄ.',forms:['tamta','tamtej','tamtej','tamtę','tamtą','tamtej','—'],ru:['та','той','той','ту','той','той','—']},
+  tamto:{label:'tamto (то, ср.р.)',note:'РУС: «tamto» = то (ср.р.).',forms:['tamto','tamtego','tamtemu','tamto','tamtym','tamtym','—'],ru:['то','того','тому','то','тем','том','—']},
+};
+let stats={c:0,w:0,s:0};
+let qWord=null,qCase=0,fWord=null,fCase=0,tWord=null;
+function upS(){document.getElementById('sc').textContent=stats.c;document.getElementById('sw').textContent=stats.w;document.getElementById('ss').textContent=stats.s;}
+function rnd(arr){return arr[Math.floor(Math.random()*arr.length)];}
+function rndI(n){return Math.floor(Math.random()*n);}
+function pickWord(){return WORDS[rndI(WORDS.length)];}
+function setMode(m){
+  ['quiz','fill','table','ten'].forEach(id=>document.getElementById(id+'-mode').style.display=id===m?'':'none');
+  document.querySelectorAll('.tab').forEach((t,i)=>t.classList.toggle('active',['quiz','fill','table','ten'][i]===m));
+  if(m==='quiz'&&!qWord)nextQuiz();
+  if(m==='fill'&&!fWord)nextFill();
+  if(m==='table'&&!tWord)nextTable();
+  if(m==='ten')setDem('ten',{target:document.querySelectorAll('.gbtn')[0]});
+}
+function nextQuiz(){
+  qWord=pickWord();qCase=rndI(7);
+  const w=qWord,c=CASES[qCase];
+  document.getElementById('q-badge').textContent=w.type+' | '+c.pl+' / '+c.ru;
+  document.getElementById('q-prompt').textContent='Podaj formę: '+c.q;
+  document.getElementById('q-word').textContent=w.base;
+  document.getElementById('q-hint-ru').textContent='РУС: '+w.ru+' — '+w.note;
+  document.getElementById('q-fb').textContent='';
+  document.getElementById('q-fb').className='feedback';
+  const correct=w.forms[qCase];
+  let opts=[correct];
+  while(opts.length<4){const o=pickWord().forms[qCase];if(!opts.includes(o))opts.push(o);}
+  opts.sort(()=>Math.random()-0.5);
+  const grid=document.getElementById('q-opts');grid.innerHTML='';
+  opts.forEach(o=>{const b=document.createElement('button');b.className='opt';b.textContent=o;b.onclick=()=>checkQ(b,o,correct);grid.appendChild(b);});
+}
+function checkQ(btn,chosen,correct){
+  document.querySelectorAll('#q-opts .opt').forEach(b=>{b.onclick=null;if(b.textContent===correct)b.classList.add(chosen===correct?'correct':'reveal');});
+  if(chosen===correct){btn.classList.add('correct');document.getElementById('q-fb').textContent='Dobrze! Верно!';document.getElementById('q-fb').className='feedback ok';stats.c++;stats.s++;}
+  else{btn.classList.add('wrong');document.getElementById('q-fb').textContent='Błąd. Poprawnie: '+correct;document.getElementById('q-fb').className='feedback err';stats.w++;stats.s=0;}
+  upS();
+}
+function nextFill(){
+  fWord=pickWord();fCase=rndI(7);
+  const w=fWord,c=CASES[fCase];
+  document.getElementById('f-badge').textContent=w.type;
+  document.getElementById('f-base').textContent='Forma podstawowa: '+w.base+' ('+w.ru+')';
+  document.getElementById('f-case-name').textContent=c.pl+' / '+c.ru+' — '+c.q;
+  document.getElementById('f-hint-ru').textContent=w.note;
+  document.getElementById('f-fb').textContent='';document.getElementById('f-fb').className='feedback';
+  document.getElementById('f-inp').value='';
+  setTimeout(()=>document.getElementById('f-inp').focus(),50);
+}
+function checkFill(){
+  const val=document.getElementById('f-inp').value.trim().toLowerCase();
+  const variants=fWord.forms[fCase].toLowerCase().split('/').map(s=>s.trim().replace('!',''));
+  if(variants.includes(val)){document.getElementById('f-fb').textContent='Dobrze! Верно!';document.getElementById('f-fb').className='feedback ok';stats.c++;stats.s++;}
+  else{document.getElementById('f-fb').textContent='Poprawnie: '+fWord.forms[fCase]+' (końcówka: '+fWord.endings[fCase]+')';document.getElementById('f-fb').className='feedback err';stats.w++;stats.s=0;}
+  upS();
+}
+function revealFill(){document.getElementById('f-fb').textContent='Forma: '+fWord.forms[fCase]+' (końcówka: '+fWord.endings[fCase]+')';document.getElementById('f-fb').className='feedback';}
+function nextTable(){
+  tWord=pickWord();const w=tWord;
+  document.getElementById('t-badge').textContent=w.type;
+  document.getElementById('t-word').textContent=w.base;
+  document.getElementById('t-hint').textContent='РУС: '+w.ru+' — '+w.note;
+  const tbl=document.getElementById('t-tbl');
+  tbl.innerHTML='<tr><th>Przypadek / Падеж</th><th>Rosyjski</th><th>Polska forma</th><th>Końcówka</th></tr>';
+  CASES.forEach((c,i)=>{const tr=document.createElement('tr');if(i===1||i===4)tr.className='hl';tr.innerHTML=`<td class="case-name">${c.pl}<br><small>${c.ru}</small></td><td style="font-size:12px;color:#999;">${c.q.split('/')[1]||''}</td><td class="pl-form">${w.forms[i]}</td><td style="font-size:12px;color:#999;">${w.endings[i]}</td>`;tbl.appendChild(tr);});
+}
+function setDem(key,e){
+  document.querySelectorAll('.gbtn').forEach(b=>b.classList.remove('active'));
+  if(e&&e.target)e.target.classList.add('active');
+  const d=DEM[key];
+  const tbl=document.getElementById('dem-tbl');
+  tbl.innerHTML='<tr><th>Przypadek / Падеж</th><th>Polska forma</th><th>РУС аналог</th></tr>';
+  CASES.forEach((c,i)=>{
+    const tr=document.createElement('tr');
+    const isSpecial=(key==='ta'||key==='tamta')&&(i===3||i===4);
+    tr.innerHTML=`<td class="case-name">${c.pl} / ${c.ru}</td><td class="pl-form" style="${isSpecial?'color:#E24B4A;':''}">${d.forms[i]}</td><td style="font-size:12px;color:#999;">${d.ru[i]}</td>`;
+    tbl.appendChild(tr);
+  });
+  document.getElementById('dem-note').innerHTML='<b>'+d.label+'</b><br>'+d.note;
+}
+nextQuiz();
+</script>
+</body>
+</html>
